@@ -1,0 +1,2 @@
+/* Shared homepage color palette. Keep page-specific layout separate. */
+:root{color-scheme:dark;--bg:#070709;--panel:#100d14;--line:#2e2436;--ink:#f4eede;--muted:#a297b1;--green:#7d3e90;--gold:#d4af37;--blood:#8a1c1c;--accent:#b685d6;--accent-border:#7d3e90;--accent-hover:#dfbaf1;--surface:#181020;--surface-raised:#24162e;--surface-hover:#3b224d;--line-strong:#826591;--error:#ffb9a8}

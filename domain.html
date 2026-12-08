@@ -40,7 +40,7 @@
 
   if (overviewRecord) {
     html += `
-      <section class="panel" style="margin: 2rem 0; padding: 1.5rem; background: var(--bg-card, #111); border: 1px solid var(--border, #333);">
+      <section class="panel" style="margin: 2rem 0; padding: 1.5rem; background: var(--panel); border: 1px solid var(--line);">
         <h2>Overview & Assessment</h2>
         <p>${safe(overviewRecord['Notes / Description'] || '')}</p>
         ${overviewRecord['Archival Assessment'] ? `<p style="margin-top: 1rem; opacity: 0.85;"><strong>Archival Assessment:</strong> ${safe(overviewRecord['Archival Assessment'])}</p>` : ''}
@@ -55,7 +55,7 @@
     const heading = cat.includes('·') ? cat.split('·').slice(1).join('·').trim() : cat;
     html += `
       <section style="margin-bottom: 3rem;">
-        <h2 style="border-bottom: 1px solid var(--border, #333); padding-bottom: 0.5rem; margin-bottom: 1.5rem;">${safe(heading)}</h2>
+	<h2 style="border-bottom: 1px solid var(--line); padding-bottom: 0.5rem; margin-bottom: 1.5rem;">${safe(heading)}</h2>
         <div class="grid">
           ${items.map(r=>`
             <a class="card" href="entity.html?id=${encodeURIComponent(r['Entity ID'])}">

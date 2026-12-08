@@ -1,3 +1,3 @@
 # Root & Ritual
 
-Static copy of the Root & Ritual archive, being prepared for GitHub Pages (rootandritual.github.io). Not published yet.
+Static archive for [Root & Ritual](https://root-and-ritual.github.io/). This is the hyphenated organization and Pages site. Use relative links for pages, images, and scripts inside the archive.
