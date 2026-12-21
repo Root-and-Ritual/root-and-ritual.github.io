@@ -125,10 +125,11 @@ textarea#messageInput{resize:none;min-height:56px;height:64px;max-height:20dvh}
 'use strict';
 /* Root & Ritual Chat.
    Rule 1: it knows nothing outside the Root & Ritual site (and nothing about the gate or how to get past it).
-   Rule 2: the only search it performs is the site's own database and ledger (assets/data.js), right here in
+   Rule 2: it searches the site’s own database, ledger and original prophecy records, right here in
    the browser, so no outside service or AI model is ever asked anything. It can also take a case submission. */
 const $=id=>document.getElementById(id);
 const DB=window.ARCHIVE||[];
+const PROPHECIES=[{"id":"ash-covenant","title":"The Ash Covenant","summary":"The starting case assumes a caldera-scale eruption and several exposed service regions. Heavy ash can interrupt power, water and transport. In the darkest branch, reserve systems and aid fail repeatedly, leaving entire regions without a reliable recovery path.","boundary":"The report does not predict a Yellowstone eruption or worldwide collapse. Temporary cooling is a separate branch that requires enough sulfur to reach the stratosphere.","aliases":["yellowstone","caldera eruption","volcano ash","volcanic ash"]},{"id":"failed-harvests","title":"The Failed Harvests","summary":"Heat and drought strike several major food-producing regions in the same season. Poor harvests strain supplies. In the darker branch, shortages persist because reserves, trade and relief can’t make up the difference.","boundary":"Crop stress is the supported mechanism. Prolonged widespread shortages and failures of aid and recovery are added conditions, not forecasts.","aliases":["failed harvest","crop failures","crop failure","food shortages","crop drought"]},{"id":"day-the-lights-went-out","title":"The Day the Lights Went Out","summary":"An eruption and an Earth-directed solar storm coincide in this stress test. Ash interferes with travel and services; the geomagnetic storm adds a separate threat to the grid. If the eruption also sends enough sulfur into the stratosphere, temporary cooling can add pressure on crops.","boundary":"The report stacks independent events on purpose. It does not find that an eruption causes a solar storm or estimate the odds of both happening together.","aliases":["day the lights went out","solar storm","geomagnetic storm","grid blackout"]},{"id":"coast-that-thirsted","title":"The Coast That Thirsted","summary":"A coast floods during a drought, while service outages disrupt the region’s response. The Firm’s retelling imagines water trucks stranded on the same roads evacuees need.","boundary":"Flooding and drought are separate inputs. The severe branch depends on prolonged service disruption, unmet needs and failed recovery; the flooded wells are a fictional detail.","aliases":["coast that thirsted","coastal flooding","freshwater scarcity","coastal drought","coastal flood"]},{"id":"compass-and-crown","title":"The Compass and the Crown","summary":"In the Firm’s tale, navigators keep two charts: one for the compass and one for the sky. Only in the more speculative telling does the orientation of the seasons begin to change.","boundary":"Movement of the magnetic field is documented. A large change in Earth’s spin axis following that drift is an explicit, unverified assumption. The chosen equatorial endpoint is not a forecast.","aliases":["compass and crown","magnetic drift","magnetic pole shift","spin axis","magnetic poles"]},{"id":"inland-sea","title":"The Inland Sea","summary":"The Firm imagines an extraordinary southbound flood through the Great Lakes and Mississippi basin, inundating parts of Michigan and spreading over the river’s floodplain toward the Gulf.","boundary":"Edgar Cayce’s reading is a folklore source for the Great Lakes-to-Gulf premise. The widened river and Michigan inundation are additions to this fictional retelling. A managed connection already exists through Chicago; it does not imply a continent-scale flood. The Observatory did not run this scenario.","aliases":["inland sea","great lakes","mississippi river","michigan flood","edgar cayce","gulf of mexico"]}];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let mode='search',caseStep=-1,caseData={},utterance=null,readingQueue=[],paused=false,speechGeneration=0;
 const speechSupported='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
@@ -180,7 +181,22 @@ function score(r,ws,phrase){
  for(const w of ws){if(name.split(/[\s/()·,-]+/).some(t=>t.startsWith(w)))s+=12;else if(name.includes(w))s+=8;if(uni.includes(w))s+=5;if(cat.includes(w))s+=5;if(rest.includes(w))s+=2;}
  return ws.every(w=>(name+' '+cat+' '+uni+' '+rest).includes(w))?s+10:s*0.4;
 }
+function prophecyMatches(q){
+ const norm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ const query=' '+norm(q)+' ';
+ const exact=(title)=>query.includes(' '+norm(title)+' ');
+ const strong=PROPHECIES.filter(r=>exact(r.title));
+ if(strong.length)return strong;
+ const related=PROPHECIES.filter(r=>r.aliases.some(a=>exact(a)));
+ if(related.length)return related;
+ return /\b(?:prophecy|prophecies|orbital observatory)\b/.test(query)?PROPHECIES:[];
+}
 function search(q){
+ const prophecy=prophecyMatches(q);
+ if(prophecy.length){
+  const html='<p>From the Firm’s Prophecies collection. These are fictional archive records, not predictions.</p><div class="hits">'+prophecy.map(r=>`<div class="hit"><div><strong><a href="../lore-prophecies.html#${esc(r.id)}">${esc(r.title)}</a></strong><p>${esc(r.summary)}</p><p><small>${esc(r.boundary)}</small></p></div></div>`).join('')+'</div><p><a href="../lore-prophecies.html">Browse all six prophecy records →</a></p>';
+  return reply(html,'These are fictional archive records, not predictions. '+prophecy.map(r=>r.title).join(', ')+'.'+(prophecy.length===1?' '+prophecy[0].summary+' '+prophecy[0].boundary:''));
+ }
  const ws=terms(q),phrase=ws.join(' ');
  const pages=PAGES.filter(([re])=>re.test(q.toLowerCase()));
  if(!ws.length&&!pages.length)return reply('<p>I can only search the Root &amp; Ritual archive. Try a name, a universe or a kind of being.</p>','I can only search the Root and Ritual archive. Try a name, a universe or a kind of being.');
